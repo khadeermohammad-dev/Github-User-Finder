@@ -1,0 +1,96 @@
+<!doctype html>
+<html>
+  <head>
+    <title>GitHub User Finder</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: #101820;
+        color: white;
+        padding: 30px;
+      }
+
+      input,
+      button {
+        padding: 10px;
+        font-size: 16px;
+      }
+
+      button {
+        cursor: pointer;
+        background: #00bcd4;
+        border: none;
+      }
+
+      .card {
+        background: #1f2937;
+        padding: 20px;
+        margin-top: 20px;
+        border-radius: 10px;
+      }
+
+      img {
+        width: 120px;
+        border-radius: 50%;
+      }
+
+      .repo {
+        background: #111827;
+        padding: 12px;
+        margin-top: 10px;
+        border-radius: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>GitHub User Finder</h1>
+
+    <input type="text" id="username" placeholder="Enter GitHub username" />
+    <button onclick="searchUser()">Search</button>
+
+    <div id="result"></div>
+    <div id="repos"></div>
+
+    <script>
+      async function searchUser() {
+        const username = document.getElementById("username").value;
+
+        const userRes = await fetch(`http://localhost:3000/user/${username}`);
+        const user = await userRes.json();
+
+        const reposRes = await fetch(
+          `http://localhost:3000/user/${username}/repos`,
+        );
+        const repos = await reposRes.json();
+
+        document.getElementById("result").innerHTML = `
+        <div class="card">
+          <img src="${user.avatar}" />
+          <h2>${user.name}</h2>
+          <p><b>Username:</b> ${user.username}</p>
+          <p><b>Bio:</b> ${user.bio || "No bio"}</p>
+          <p><b>Followers:</b> ${user.followers}</p>
+          <p><b>Following:</b> ${user.following}</p>
+          <p><b>Public Repos:</b> ${user.publicRepos}</p>
+          <a href="${user.profile}" target="_blank" style="color:#00bcd4;">View Profile</a>
+        </div>
+      `;
+
+        document.getElementById("repos").innerHTML = "<h2>Repositories</h2>";
+
+        repos.forEach((repo) => {
+          document.getElementById("repos").innerHTML += `
+          <div class="repo">
+            <h3>${repo.name}</h3>
+            <p>${repo.description || "No description"}</p>
+            <p><b>Language:</b> ${repo.language || "Not specified"}</p>
+            <p><b>Stars:</b> ${repo.stargazers_count}</p>
+            <p><b>Forks:</b> ${repo.forks_count}</p>
+            <a href="${repo.html_url}" target="_blank" style="color:#00bcd4;">Open Repo</a>
+          </div>
+        `;
+        });
+      }
+    </script>
+  </body>
+</html>
